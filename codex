@@ -1,0 +1,16 @@
+• Build Fix
+
+  - CMakeLists.txt:7-22 now finds the system OpenAL framework up front and forces both OPENAL_LIBRARY
+    and OPENAL_FULL_PATH to the actual binary (or .tbd) so CMake never reuses Homebrew’s header
+    symlink as a “library” path, which was causing the mmap/link failure.
+  - CMakeLists.txt:24-29 sets FETCHCONTENT_UPDATES_DISCONNECTED to keep the existing SFML checkout
+    instead of trying to hit GitHub when reconfiguring in the sandboxed environment.
+  - CMakeLists.txt:34-52 adds a safety net that re-points the OpenAL::OpenAL imported target to the
+    resolved framework binary if CMake hands us a directory path; this keeps downstream targets (like
+    sfml-audio) linking cleanly even if the cache ever drifts.
+
+  Reconfigured with cmake -S . -B build and cmake --build build; the build now completes, though ld
+  still emits an informational warning about duplicate SFML static libraries being ignored.
+
+  Next steps: 1) Run ./build/simulator to verify the executable works as expected, 2) consider
+  deduplicating the SFML libs you link if you want to silence the linker warning.
